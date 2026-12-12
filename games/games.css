@@ -1,0 +1,25 @@
+/* Shared styles for the two games */
+:root {
+  --ocean-deep: #06324a; --ocean: #0b6e8a; --teal: #2ab3b1; --aqua: #8fd9d6;
+  --sand: #f4e3c3; --cream: #fbf6ee; --sun: #f6a84b; --brick: #b5532f; --brick-dark: #7a3219;
+  --ink: #0d2230; --ok: #2fa36b; --bad: #d9534f;
+  --serif: "Fraunces", Georgia, serif; --sans: "Manrope", system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--sans); color: var(--ink); }
+h1, h2, h3 { font-family: var(--serif); line-height: 1.1; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  padding: .9rem 1.8rem; border-radius: 999px; border: 0; cursor: pointer;
+  background: var(--sun); color: var(--ink); font: 700 1rem var(--sans); text-decoration: none;
+  transition: transform .2s, background .2s;
+}
+.btn:hover { transform: translateY(-2px); background: #ffbb66; }
+.btn-ghost { background: rgba(255,255,255,.12); color: #fff; }
+.btn-ghost:hover { background: rgba(255,255,255,.22); }
+.back-link {
+  position: fixed; top: 1rem; left: 1rem; z-index: 50;
+  color: #fff; text-decoration: none; font-weight: 700; font-size: .9rem;
+  background: rgba(6,50,74,.6); padding: .5rem 1rem; border-radius: 999px; backdrop-filter: blur(8px);
+}
+.back-link:hover { background: rgba(6,50,74,.85); }

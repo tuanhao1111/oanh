@@ -1,0 +1,26 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "nhatrang",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5500"
+      ],
+      "port": 5500
+    },
+    {
+      "name": "nhatrang-alt",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5502"
+      ],
+      "port": 5502,
+      "autoPort": false
+    }
+  ]
+}

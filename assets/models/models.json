@@ -1,0 +1,169 @@
+{
+ "hero": "hero.glb",
+ "heroNote": "Đặt file GLB của nhân vật chính vào thư mục này rồi ghi tên file vào \"hero\", ví dụ \"hero.glb\". Để trống = dùng nhân vật vẽ bằng code.",
+ "heroTurn": 0,
+ "heroHeight": 0,
+ "foes": {
+  "teo": "foe-teo.glb",
+  "thu": "foe-thu.glb",
+  "hung": {
+   "file": "foe-hung.glb",
+   "height": 2.1
+  },
+  "bao": "foe-bao.glb",
+  "su": "foe-su.glb"
+ },
+ "foesNote": "Model AI cho đối thủ: id trong game.js FOES (teo, thu, hung, bao, su) hoặc STREET (thief, thug) → tên file, hoặc { \"file\": ..., \"height\": mét, \"turn\": độ }.",
+ "landmarks": [
+  {
+   "file": "landmark-tramhuong.glb",
+   "name": "Tháp Trầm Hương",
+   "slot": "tramhuong",
+   "height": 14,
+   "yaw": 0,
+   "glow": 16769712
+  },
+  {
+   "file": "landmark-ponagar-main.glb",
+   "name": "Tháp Bà Ponagar · tháp chính",
+   "slot": "ponagar",
+   "height": 12.0,
+   "yaw": -90,
+   "dx": 0,
+   "dz": 0,
+   "dy": -0.45,
+   "blocks": [
+    [
+     0,
+     0,
+     0.27
+    ]
+   ],
+   "glow": 16756848
+  },
+  {
+   "file": "landmark-ponagar-north.glb",
+   "name": "Tháp Bà Ponagar · tháp bắc",
+   "slot": "ponagar",
+   "height": 6.9,
+   "yaw": -90,
+   "dx": -6.9,
+   "dz": 0.8,
+   "dy": -0.2,
+   "blocks": [
+    [
+     0,
+     0,
+     0.21
+    ]
+   ],
+   "glow": 16756848
+  },
+  {
+   "file": "landmark-ponagar-south.glb",
+   "name": "Tháp Bà Ponagar · tháp nam",
+   "slot": "ponagar",
+   "height": 6.95,
+   "yaw": 0,
+   "dx": 6.9,
+   "dz": 0.8,
+   "dy": -0.2,
+   "blocks": [
+    [
+     0,
+     0,
+     0.2
+    ]
+   ],
+   "glow": 16756848
+  },
+  {
+   "file": "landmark-buddha.glb",
+   "name": "Tượng Phật trắng Long Sơn",
+   "slot": "buddha",
+   "height": 12,
+   "yaw": 0,
+   "dy": -0.05,
+   "glow": 16773328,
+   "glowK": 0.22
+  },
+  {
+   "file": "house-tro.glb",
+   "slot": "tro",
+   "height": 7.4,
+   "yaw": 0,
+   "fit": [
+    1,
+    1
+   ],
+   "glowK": 0,
+   "note": "Nhà trọ Hải Âu shell (AI). Sign and collider stay from world.js house()."
+  },
+  {
+   "file": "house-yte.glb",
+   "slot": "yte",
+   "height": 4.8,
+   "yaw": 0,
+   "fit": [
+    1,
+    1
+   ],
+   "glowK": 0,
+   "note": "Trạm y tế shell (AI). Sign and collider stay from world.js house()."
+  },
+  {
+   "file": "landmark-longson-gate.glb",
+   "slot": "gate",
+   "height": 6.4,
+   "yaw": 0,
+   "glowK": 0.12,
+   "glow": 16767392,
+   "note": "Tam quan gate of Long Sơn (AI). Sign LONG SƠN TỰ, lanterns and post/wall colliders stay from world.js."
+  },
+  {
+   "file": "landmark-longson-hall.glb",
+   "slot": "hall",
+   "height": 7.3,
+   "yaw": 0,
+   "fit": [
+    1,
+    1
+   ],
+   "glowK": 0.1,
+   "glow": 16767392,
+   "note": "Chánh điện Long Sơn (AI). Sign CHÁNH ĐIỆN, lanterns, night light and colliders stay from world.js; slot onModel moves them onto the model's facade."
+  },
+  {
+   "file": "boat-ferry.glb",
+   "slot": "ferry",
+   "height": 3.95,
+   "yaw": 90,
+   "glowK": 0.06,
+   "glow": 16767392,
+   "note": "Island tour boat (AI), 9 m long, bow toward the open sea (+z). Moved into the ferry group by the slot so it bobs; draft 0.6 m puts the gunwale level with the pier deck."
+  },
+  {
+   "file": "landmark-longson-burner.glb",
+   "slot": "burner",
+   "height": 1.85,
+   "yaw": 0,
+   "glowK": 0.05,
+   "glow": 16767392,
+   "note": "Bronze incense burner of Long Sơn (AI), 1.9 m wide. Incense sticks, the E spot and the collider stay from world.js; the slot puts the sticks on its ash (1.36 m)."
+  },
+  {
+   "file": "landmark-ponagar-altar.glb",
+   "slot": "altar",
+   "height": 1.76,
+   "yaw": 0,
+   "fit": [
+    1,
+    1
+   ],
+   "glowK": 0.05,
+   "glow": 16767392,
+   "note": "Cham sandstone altar with offerings in front of the Po Nagar main tower (AI). Collider stays from world.js."
+  }
+ ],
+ "landmarksNote": "Địa danh dựng bằng AI (GLB tĩnh). Địa danh ĐÃ CÓ trong game phải ghi \"slot\" (world.js LANDMARK_SLOTS, vd \"tramhuong\" = Quảng trường 2/4): model thay đúng chỗ, tháp vẽ bằng code tự ẩn. Chỉ địa danh mới hoàn toàn mới ghi x, z, r. height = mét, yaw = độ, glow = màu đèn pha ban đêm."
+}

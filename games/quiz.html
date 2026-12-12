@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nha Trang Quiz</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="games.css" />
+  <style>
+    body {
+      min-height: 100vh; display: grid; place-items: center; padding: 4.5rem 1rem 2rem; overflow-x: hidden;
+      background: linear-gradient(180deg, #0a4a66 0%, #06324a 55%, #041f2e 100%); color: #fff;
+    }
+    /* animated sea backdrop */
+    .sea { position: fixed; inset: auto 0 0 0; height: 34vh; z-index: -1; pointer-events: none; }
+    .sea svg { position: absolute; left: 0; width: 200%; height: 100%; animation: drift linear infinite; }
+    .sea svg:nth-child(1) { animation-duration: 26s; opacity: .35; bottom: 10px; }
+    .sea svg:nth-child(2) { animation-duration: 18s; opacity: .5; animation-direction: reverse; }
+    @keyframes drift { to { transform: translateX(-50%); } }
+    .sunglow { position: fixed; top: -18vh; right: -10vw; width: 60vw; height: 60vw; border-radius: 50%; z-index: -1;
+      background: radial-gradient(circle, rgba(246,168,75,.35), transparent 60%); pointer-events: none; }
+
+    .card {
+      width: min(720px, 100%); background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.13); border-radius: 28px;
+      padding: clamp(1.3rem, 4vw, 2.4rem); backdrop-filter: blur(14px);
+      box-shadow: 0 40px 80px -30px rgba(0,0,0,.6); position: relative;
+    }
+    .screen { display: none; }
+    .screen.active { display: block; animation: pop .45s cubic-bezier(.2,.9,.3,1.2); }
+    @keyframes pop { from { opacity: 0; transform: translateY(20px) scale(.98); } }
+    .kicker { font-size: .72rem; letter-spacing: .3em; text-transform: uppercase; color: var(--aqua); font-weight: 800; }
+
+    /* intro */
+    .intro { text-align: center; }
+    .intro .hero-ill { font-size: 3.6rem; display: flex; justify-content: center; gap: .6rem; margin-bottom: .4rem; }
+    .intro .hero-ill span { animation: bob 3s ease-in-out infinite; display: inline-block; }
+    .intro .hero-ill span:nth-child(2) { animation-delay: .4s; } .intro .hero-ill span:nth-child(3) { animation-delay: .8s; }
+    @keyframes bob { 50% { transform: translateY(-8px); } }
+    .intro h1 { font-size: clamp(2rem, 6vw, 3.2rem); margin: .4rem 0 .8rem; }
+    .intro h1 em { font-style: normal; color: var(--sun); }
+    .intro p { opacity: .82; margin-bottom: 1.2rem; line-height: 1.6; }
+    .rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin: 0 0 1.5rem; }
+    .rules div { background: rgba(255,255,255,.07); border-radius: 16px; padding: .8rem .5rem; font-size: .82rem; }
+    .rules b { display: block; font-size: 1.5rem; margin-bottom: .2rem; }
+    .best { margin-top: 1rem; font-size: .9rem; opacity: .75; }
+    .tools { position: absolute; top: 1rem; right: 1rem; }
+    .icon-btn { width: 38px; height: 38px; border-radius: 12px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); color: #fff; cursor: pointer; font-size: 1rem; }
+    .icon-btn:hover { background: rgba(255,255,255,.18); }
+    .tools { display: flex; gap: .45rem; }
+    .lang-btn { width: auto; padding: 0 .7rem; display: inline-flex; align-items: center; gap: .4rem; font: 800 .74rem var(--sans); letter-spacing: .06em; }
+    .lang-btn i { width: 1px; height: 12px; background: rgba(255,255,255,.35); }
+    .lang-btn span { opacity: .5; } .lang-btn span.on { opacity: 1; color: var(--sun); }
+
+    /* quiz */
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: .8rem; margin-bottom: .8rem; font-weight: 700; font-size: .88rem; padding-right: 7.2rem; }
+    .score-pill { background: var(--sun); color: var(--ink); padding: .3rem .85rem; border-radius: 999px; font-weight: 800; transition: transform .2s; }
+    .score-pill.bump { transform: scale(1.18); }
+    .combo { font-weight: 800; color: #ffd23f; opacity: 0; transition: all .3s; transform: scale(.6); }
+    .combo.show { opacity: 1; transform: scale(1); }
+    .dots { display: flex; gap: 4px; margin-bottom: 1rem; }
+    .dots i { flex: 1; height: 6px; border-radius: 99px; background: rgba(255,255,255,.12); transition: background .3s; }
+    .dots i.ok { background: var(--ok); } .dots i.no { background: var(--bad); } .dots i.cur { background: var(--aqua); }
+
+    .qhead { display: grid; grid-template-columns: 150px 1fr; gap: 1.2rem; align-items: center; margin-bottom: 1.2rem; }
+    .ill { position: relative; width: 150px; height: 150px; border-radius: 22px; overflow: hidden; display: grid; place-items: center; box-shadow: inset 0 -30px 40px rgba(0,0,0,.15); }
+    .ill .em { font-size: 4.4rem; filter: drop-shadow(0 8px 12px rgba(0,0,0,.3)); animation: popIn .5s cubic-bezier(.3,1.6,.5,1); z-index: 1; }
+    @keyframes popIn { from { transform: scale(0) rotate(-20deg); } }
+    .ill .deco { position: absolute; font-size: 1.4rem; opacity: .55; }
+    .ring { position: absolute; inset: 6px; z-index: 2; pointer-events: none; }
+    .ring circle { fill: none; stroke-width: 6; stroke-linecap: round; }
+    .ring .track { stroke: rgba(255,255,255,.2); }
+    .ring .prog { stroke: #fff; transition: stroke-dashoffset .1s linear, stroke .3s; transform: rotate(-90deg); transform-origin: center; }
+    .ring.low .prog { stroke: #ff6b5e; }
+    .tnum { position: absolute; right: 10px; bottom: 8px; z-index: 3; font: 800 .85rem var(--sans); background: rgba(0,0,0,.35); padding: .1rem .45rem; border-radius: 8px; }
+    .category { font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: var(--aqua); font-weight: 800; }
+    .question { font-size: clamp(1.2rem, 3.2vw, 1.65rem); margin-top: .4rem; }
+
+    .options { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+    .opt {
+      text-align: left; padding: .95rem 1rem; border-radius: 16px; cursor: pointer;
+      background: rgba(255,255,255,.08); border: 2px solid transparent; color: #fff;
+      font: 600 .98rem var(--sans); display: flex; gap: .8rem; align-items: center;
+      transition: background .2s, border-color .2s, transform .15s, opacity .3s;
+    }
+    .opt:hover:not(:disabled) { background: rgba(255,255,255,.16); transform: translateY(-2px); }
+    .opt .key { width: 30px; height: 30px; flex-shrink: 0; border-radius: 9px; display: grid; place-items: center; background: rgba(255,255,255,.14); font-weight: 800; }
+    .opt:nth-child(1) .key { background: #2ab3b1; } .opt:nth-child(2) .key { background: #f6a84b; color: var(--ink); }
+    .opt:nth-child(3) .key { background: #b5532f; } .opt:nth-child(4) .key { background: #6c7ae0; }
+    .opt.correct { background: rgba(47,163,107,.32); border-color: var(--ok); animation: good .5s; }
+    .opt.wrong { background: rgba(217,83,79,.3); border-color: var(--bad); animation: shake .4s; }
+    .opt.gone { opacity: .18; pointer-events: none; }
+    .opt:disabled { cursor: default; }
+    .opt:disabled:not(.correct):not(.wrong) { opacity: .5; }
+    @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+    @keyframes good { 40% { transform: scale(1.04); } }
+
+    .lifeline { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; min-height: 48px; gap: .8rem; flex-wrap: wrap; }
+    .ll-btn { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); color: #fff; font: 800 .85rem var(--sans); padding: .55rem 1rem; border-radius: 99px; cursor: pointer; }
+    .ll-btn:disabled { opacity: .35; cursor: default; }
+    .explain {
+      display: none; margin-top: 1rem; padding: .95rem 1.1rem; border-radius: 16px;
+      background: rgba(143,217,214,.12); border-left: 4px solid var(--aqua); font-size: .93rem; line-height: 1.55;
+    }
+    .explain.bad { background: rgba(217,83,79,.12); border-left-color: var(--bad); }
+    .explain.show { display: block; animation: pop .35s; }
+    .next-row .btn { display: none; }
+    .next-row .btn.show { display: inline-flex; }
+    .float { position: fixed; z-index: 60; font: 800 1.3rem var(--sans); color: #ffd23f; pointer-events: none; text-shadow: 0 2px 10px rgba(0,0,0,.4); animation: rise 1.1s ease-out forwards; }
+    @keyframes rise { to { transform: translateY(-70px); opacity: 0; } }
+
+    /* result */
+    .result { text-align: center; }
+    .result .big { font-size: 4.2rem; animation: popIn .6s cubic-bezier(.3,1.6,.5,1); }
+    .result h2 { font-size: clamp(1.9rem, 5vw, 2.8rem); margin: .3rem 0; }
+    .result .final { font-family: var(--serif); font-size: 3.4rem; font-weight: 800; color: var(--sun); }
+    .rstats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin: 1rem 0; }
+    .rstats div { background: rgba(255,255,255,.07); border-radius: 16px; padding: .7rem .4rem; }
+    .rstats b { display: block; font-family: var(--serif); font-size: 1.5rem; }
+    .rstats small { font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; opacity: .7; font-weight: 800; }
+    .cats { text-align: left; margin: 1rem 0 1.4rem; display: grid; gap: .45rem; }
+    .cat { display: grid; grid-template-columns: 110px 1fr 44px; gap: .7rem; align-items: center; font-size: .85rem; font-weight: 700; }
+    .cat .b { height: 8px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; }
+    .cat .b i { display: block; height: 100%; background: linear-gradient(90deg, var(--teal), var(--aqua)); width: 0; transition: width 1s .3s cubic-bezier(.2,.9,.3,1); }
+    .result p { opacity: .85; margin-bottom: 1.2rem; }
+    .result .row { display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; }
+    details.review { text-align: left; margin-bottom: 1.4rem; background: rgba(255,255,255,.05); border-radius: 16px; padding: .8rem 1rem; }
+    details.review summary { cursor: pointer; font-weight: 800; }
+    details.review li { margin: .55rem 0 0 1.1rem; font-size: .86rem; line-height: 1.45; opacity: .9; }
+    details.review li b { color: var(--aqua); }
+    .confetti { position: fixed; top: -20px; width: 10px; height: 14px; z-index: 100; pointer-events: none; animation: fall linear forwards; }
+    @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+
+    @media (max-width: 600px) {
+      .qhead { grid-template-columns: 96px 1fr; gap: .8rem; }
+      .ill { width: 96px; height: 96px; border-radius: 16px; } .ill .em { font-size: 2.8rem; } .ill .deco { display: none; }
+      .options { grid-template-columns: 1fr; }
+      .rules { grid-template-columns: 1fr; }
+      .cat { grid-template-columns: 86px 1fr 40px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sunglow"></div>
+  <div class="sea">
+    <svg viewBox="0 0 1440 200" preserveAspectRatio="none"><path fill="#0b6e8a" d="M0 80 Q90 40 180 80 T360 80 T540 80 T720 80 T900 80 T1080 80 T1260 80 T1440 80 V200 H0Z"/></svg>
+    <svg viewBox="0 0 1440 200" preserveAspectRatio="none"><path fill="#1c8ea3" d="M0 120 Q120 80 240 120 T480 120 T720 120 T960 120 T1200 120 T1440 120 V200 H0Z"/></svg>
+  </div>
+  <a class="back-link" id="backLink" href="../index.html#games">← Back to website</a>
+
+  <main class="card">
+    <div class="tools"><button class="icon-btn lang-btn" id="langBtn" type="button" aria-label="Language / Ngôn ngữ"><span data-l="vi">VI</span><i></i><span data-l="en">EN</span></button><button class="icon-btn" id="muteBtn" title="Sound">🔊</button></div>
+
+    <section class="screen intro active" id="s-intro">
+      <div class="hero-ill"><span>🛕</span><span>🧭</span><span>🏝️</span></div>
+      <div class="kicker">Nha Trang · Khánh Hòa</div>
+      <h1 id="tTitle">How well do you know <em>Nha Trang?</em></h1>
+      <p id="tLead">Heritage, islands, food and festivals: test what you've learned on this website.</p>
+      <div class="rules">
+        <div><b>⏱️</b><span id="tR1">15 questions · 20 s each</span></div>
+        <div><b>🔥</b><span id="tR2">Answer streaks multiply your points (up to ×3)</span></div>
+        <div><b>🎯</b><span id="tR3">One 50:50 lifeline per game</span></div>
+      </div>
+      <button class="btn" id="startBtn">Start quiz →</button>
+      <div class="best" id="bestScore"></div>
+    </section>
+
+    <section class="screen" id="s-quiz">
+      <div class="topbar">
+        <span id="qCount">Question 1 / 15</span>
+        <span class="combo" id="combo">🔥 ×2</span>
+        <span class="score-pill" id="score">0 pts</span>
+      </div>
+      <div class="dots" id="dots"></div>
+      <div class="qhead">
+        <div class="ill" id="ill">
+          <svg class="ring" id="ring" viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="46"/><circle class="prog" id="ringProg" cx="50" cy="50" r="46" stroke-dasharray="289" stroke-dashoffset="0"/></svg>
+          <span class="tnum" id="tnum">20</span>
+        </div>
+        <div>
+          <div class="category" id="category"></div>
+          <h2 class="question" id="question"></h2>
+        </div>
+      </div>
+      <div class="options" id="options"></div>
+      <div class="explain" id="explain"></div>
+      <div class="lifeline">
+        <button class="ll-btn" id="fiftyBtn">🎯 50:50</button>
+        <div class="next-row"><button class="btn" id="nextBtn">Next →</button></div>
+      </div>
+    </section>
+
+    <section class="screen result" id="s-result">
+      <div class="big" id="rEmoji">🏆</div>
+      <h2 id="rTitle">Well done!</h2>
+      <div class="final" id="rScore">0</div>
+      <div class="rstats">
+        <div><b id="rCorrect">0/15</b><small id="tCorrect">Correct</small></div>
+        <div><b id="rStreak">0</b><small id="tStreak">Best streak</small></div>
+        <div><b id="rAvg">0s</b><small id="tAvg">Avg. time</small></div>
+      </div>
+      <div class="cats" id="cats"></div>
+      <p id="rText"></p>
+      <details class="review"><summary id="tReview">📖 Review your answers</summary><ol id="review"></ol></details>
+      <div class="row">
+        <button class="btn" id="againBtn">Play again</button>
+        <a class="btn btn-ghost" id="tGame" href="explorer.html">Try the 3D game →</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="sfx.js?v=2"></script>
+  <script>
+    /* Each question: category, emoji illustration, question, options, answer index, explanation */
+    const QUESTIONS = [
+      { c: "Heritage", i: "🛕", q: "Which ancient kingdom built the Po Nagar Towers?", o: ["Funan", "Champa", "Đại Việt", "Khmer Empire"], a: 1,
+        e: "The Po Nagar Towers were built by the Cham people of the Champa kingdom between the 7th and 12th centuries." },
+      { c: "Heritage", i: "🙏", q: "Po Nagar is dedicated to which goddess?", o: ["The Sea Goddess Mazu", "The Mother Goddess Yang Ino Po Nagar", "The Rice Goddess", "Goddess Kuan Yin"], a: 1,
+        e: "Yang Ino Po Nagar is the Mother Goddess of the land. The Vietnamese worship her as Thiên Y A Na." },
+      { c: "Festival", i: "🏮", q: "When is the Po Nagar Festival held?", o: ["1st lunar month", "3rd lunar month, days 20–23", "8th lunar month, day 15", "On Christmas Day"], a: 1,
+        e: "The festival takes place from the 20th to the 23rd day of the 3rd lunar month, with ceremonies, incense and Cham dances." },
+      { c: "Landmarks", i: "🪷", q: "What famous statue stands on Trại Thủy hill at Long Sơn Pagoda?", o: ["A golden dragon", "A giant white Buddha", "A statue of a fisherman", "A bronze lion"], a: 1,
+        e: "A 24-metre white Buddha statue sits on the hill behind Long Sơn Pagoda, founded in 1886." },
+      { c: "Language", i: "🌾", q: "The name “Nha Trang” is believed to come from a Cham word meaning…", o: ["River of reeds", "City of gold", "Island of monkeys", "White sand"], a: 0,
+        e: "It likely comes from the Cham “Ya Trang” — the river of reeds — referring to the Cái River area." },
+      { c: "History", i: "🔬", q: "Which scientist lived in Nha Trang and founded its Pasteur Institute?", o: ["Louis Pasteur", "Marie Curie", "Alexandre Yersin", "Albert Calmette"], a: 2,
+        e: "Dr. Alexandre Yersin, who identified the plague bacillus, founded the Pasteur Institute in Nha Trang in 1895." },
+      { c: "Nature", i: "🐠", q: "Hòn Mun is famous for being…", o: ["Vietnam’s first marine protected area", "A volcano", "A desert island with no water", "A ski resort"], a: 0,
+        e: "Hòn Mun was Vietnam’s first marine protected area, home to rich coral reefs." },
+      { c: "Nature", i: "🏝️", q: "About how many islands are there in Nha Trang Bay?", o: ["3", "19", "60", "200"], a: 1,
+        e: "Nha Trang Bay has 19 islands, including Hòn Tre, Hòn Mun and Hòn Lao (Monkey Island)." },
+      { c: "Landmarks", i: "🪨", q: "Hòn Chồng is a cluster of…", o: ["Coral reefs", "Stacked granite rocks", "Ancient temples", "Mangrove trees"], a: 1,
+        e: "Hòn Chồng is a group of natural granite boulders; legend says a giant left his handprint on one." },
+      { c: "Food", i: "🍜", q: "Which dish is a breakfast favourite made with fish cakes and rice noodles?", o: ["Phở bò", "Bún chả cá", "Bánh mì", "Cơm tấm"], a: 1,
+        e: "Bún chả cá — rice noodles with fish cakes in a light broth — is Nha Trang’s signature breakfast." },
+      { c: "Food", i: "🍢", q: "Nem nướng from which nearby town is especially famous?", o: ["Ninh Hòa", "Hội An", "Huế", "Đà Lạt"], a: 0,
+        e: "Nem nướng Ninh Hòa — grilled pork rolled with fresh herbs — is a Khánh Hòa specialty." },
+      { c: "Specialty", i: "🪺", q: "Which precious specialty is harvested from island caves around Nha Trang?", o: ["Truffles", "Edible bird’s nest (yến sào)", "Saffron", "Caviar"], a: 1,
+        e: "Edible swiftlet nests (yến sào) are one of Khánh Hòa’s most valuable products." },
+      { c: "City", i: "🗼", q: "The Trầm Hương Tower on the beachfront is shaped like…", o: ["A lighthouse", "An agarwood / lotus flower", "A sailing ship", "A pagoda roof"], a: 1,
+        e: "The tower symbolises trầm hương (agarwood), a fragrant local treasure, with a lotus-like shape." },
+      { c: "City", i: "🛍️", q: "Chợ Đầm, the central market, is known for its…", o: ["Round, lotus-shaped building", "Floating stalls on boats", "Glass skyscraper", "Underground tunnels"], a: 0,
+        e: "Chợ Đầm’s round building is a city landmark, selling dried seafood, bird’s nest and souvenirs." },
+      { c: "Culture", i: "🥁", q: "Which instruments accompany traditional Cham dances at Po Nagar?", o: ["Piano and violin", "Ginăng drums and Saranai trumpet", "Bagpipes", "Electric guitar"], a: 1,
+        e: "The Ginăng drum and the Saranai oboe-like trumpet are iconic Cham instruments." },
+    ];
+    /* Vietnamese versions, same order as QUESTIONS (options in the same order too) */
+    const QVI = [
+      { q: "Vương quốc cổ nào đã xây dựng Tháp Bà Po Nagar?", o: ["Phù Nam", "Chăm Pa", "Đại Việt", "Đế quốc Khmer"],
+        e: "Tháp Bà Po Nagar do người Chăm của vương quốc Chăm Pa xây dựng trong khoảng thế kỷ 7 đến 12." },
+      { q: "Tháp Bà Po Nagar thờ vị nữ thần nào?", o: ["Thiên Hậu (Mazu)", "Nữ thần Mẹ xứ sở Yang Ino Po Nagar", "Nữ thần Lúa", "Quan Âm"],
+        e: "Yang Ino Po Nagar là Nữ thần Mẹ xứ sở. Người Việt tôn thờ bà với tên Thiên Y A Na." },
+      { q: "Lễ hội Tháp Bà Po Nagar diễn ra khi nào?", o: ["Tháng Giêng âm lịch", "Ngày 20–23 tháng 3 âm lịch", "Rằm tháng 8 âm lịch", "Ngày Giáng sinh"],
+        e: "Lễ hội diễn ra từ ngày 20 đến 23 tháng 3 âm lịch, với nghi lễ, dâng hương và múa Chăm." },
+      { q: "Bức tượng nổi tiếng nào trên đồi Trại Thủy ở chùa Long Sơn?", o: ["Một con rồng vàng", "Tượng Phật trắng khổng lồ", "Tượng người ngư dân", "Một con sư tử đồng"],
+        e: "Tượng Phật trắng cao 24 m ngồi trên đồi phía sau chùa Long Sơn, ngôi chùa được xây năm 1886." },
+      { q: "Tên “Nha Trang” được cho là bắt nguồn từ một từ Chăm có nghĩa là…", o: ["Sông lau sậy", "Thành phố vàng", "Đảo khỉ", "Cát trắng"],
+        e: "Nhiều khả năng tên gọi đến từ tiếng Chăm “Ya Trang” — sông lau sậy — chỉ vùng sông Cái." },
+      { q: "Nhà khoa học nào đã sống ở Nha Trang và lập ra Viện Pasteur tại đây?", o: ["Louis Pasteur", "Marie Curie", "Alexandre Yersin", "Albert Calmette"],
+        e: "Bác sĩ Alexandre Yersin, người tìm ra trực khuẩn dịch hạch, đã lập Viện Pasteur Nha Trang năm 1895." },
+      { q: "Hòn Mun nổi tiếng vì là…", o: ["Khu bảo tồn biển đầu tiên của Việt Nam", "Một ngọn núi lửa", "Đảo hoang không có nước", "Khu trượt tuyết"],
+        e: "Hòn Mun là khu bảo tồn biển đầu tiên của Việt Nam, nơi có nhiều rạn san hô phong phú." },
+      { q: "Vịnh Nha Trang có khoảng bao nhiêu hòn đảo?", o: ["3", "19", "60", "200"],
+        e: "Vịnh Nha Trang có 19 hòn đảo, trong đó có Hòn Tre, Hòn Mun và Hòn Lao (Đảo Khỉ)." },
+      { q: "Hòn Chồng là một quần thể…", o: ["Rạn san hô", "Đá granite chồng lên nhau", "Đền tháp cổ", "Cây ngập mặn"],
+        e: "Hòn Chồng là những khối đá granite tự nhiên; truyền thuyết kể một chàng khổng lồ để lại dấu bàn tay trên đá." },
+      { q: "Món ăn sáng được yêu thích nào làm từ chả cá và bún?", o: ["Phở bò", "Bún chả cá", "Bánh mì", "Cơm tấm"],
+        e: "Bún chả cá — bún với chả cá trong nước dùng thanh — là món ăn sáng đặc trưng của Nha Trang." },
+      { q: "Nem nướng của thị xã nào gần Nha Trang đặc biệt nổi tiếng?", o: ["Ninh Hòa", "Hội An", "Huế", "Đà Lạt"],
+        e: "Nem nướng Ninh Hòa — thịt heo nướng cuốn rau sống — là đặc sản của Khánh Hòa." },
+      { q: "Đặc sản quý nào được khai thác từ các hang đảo quanh Nha Trang?", o: ["Nấm truffle", "Yến sào", "Nghệ tây", "Trứng cá muối"],
+        e: "Yến sào là một trong những sản vật giá trị nhất của Khánh Hòa." },
+      { q: "Tháp Trầm Hương bên bờ biển có hình dáng…", o: ["Ngọn hải đăng", "Cây trầm / búp sen", "Con thuyền buồm", "Mái chùa"],
+        e: "Tháp tượng trưng cho trầm hương, báu vật thơm của địa phương, với dáng như búp sen." },
+      { q: "Chợ Đầm, khu chợ trung tâm, nổi tiếng với…", o: ["Tòa nhà tròn hình hoa sen", "Sạp hàng nổi trên thuyền", "Tòa nhà chọc trời bằng kính", "Đường hầm dưới đất"],
+        e: "Tòa nhà tròn của Chợ Đầm là biểu tượng thành phố, nơi bán hải sản khô, yến sào và quà lưu niệm." },
+      { q: "Nhạc cụ nào đệm cho các điệu múa Chăm truyền thống ở Tháp Bà?", o: ["Đàn piano và violin", "Trống Ginăng và kèn Saranai", "Kèn túi", "Guitar điện"],
+        e: "Trống Ginăng và kèn Saranai là những nhạc cụ tiêu biểu của người Chăm." },
+    ];
+    const CAT_VI = { Heritage: "Di sản", Festival: "Lễ hội", Landmarks: "Địa danh", Language: "Ngôn ngữ", History: "Lịch sử", Nature: "Thiên nhiên",
+      Food: "Ẩm thực", Specialty: "Đặc sản", City: "Thành phố", Culture: "Văn hóa" };
+    QUESTIONS.forEach((q, k) => (q.vi = QVI[k]));
+    const LANG = localStorage.getItem("nt-lang") === "en" ? "en" : "vi";   // shared with the main website's VI / EN switch
+    const VI = LANG === "vi";
+    const UI = VI ? {
+      title: "Bạn hiểu <em>Nha Trang</em> đến đâu?", lead: "Di sản, biển đảo, ẩm thực và lễ hội: thử xem bạn nhớ được bao nhiêu từ website này.",
+      r1: "15 câu hỏi · 20 giây mỗi câu", r2: "Trả lời đúng liên tiếp để nhân điểm (tối đa ×3)", r3: "Một quyền trợ giúp 50:50 mỗi lượt",
+      start: "Bắt đầu →", back: "← Quay lại website", best: (b) => `🏅 Điểm cao nhất của bạn: ${b} điểm`, pts: "điểm",
+      qn: (i, n) => `Câu ${i} / ${n}`, next: "Câu tiếp →", results: "Xem kết quả →",
+      correct: (p, m) => `✅ Chính xác! +${p} điểm${m > 1 ? ` (🔥 chuỗi ×${m})` : ""}.`, timeUp: "⏰ Hết giờ!", wrong: "❌ Chưa đúng rồi.",
+      t1: "Chuyên gia Nha Trang!", t2: "Du khách tuyệt vời!", t3: "Đến lúc đi Nha Trang rồi!",
+      cCorrect: "Câu đúng", cStreak: "Chuỗi dài nhất", cAvg: "TB thời gian", review: "📖 Xem lại đáp án",
+      again: "Chơi lại", game: "Thử game 3D →", newBest: "🎉 Kỷ lục mới!", bestLine: (b) => `Điểm cao nhất: ${b} điểm`, sound: "Âm thanh",
+    } : {
+      title: "How well do you know <em>Nha Trang?</em>", lead: "Heritage, islands, food and festivals: test what you've learned on this website.",
+      r1: "15 questions · 20 s each", r2: "Answer streaks multiply your points (up to ×3)", r3: "One 50:50 lifeline per game",
+      start: "Start quiz →", back: "← Back to website", best: (b) => `🏅 Your best score: ${b} pts`, pts: "pts",
+      qn: (i, n) => `Question ${i} / ${n}`, next: "Next →", results: "See results →",
+      correct: (p, m) => `✅ Correct! +${p} pts${m > 1 ? ` (🔥 ×${m} streak)` : ""}.`, timeUp: "⏰ Time’s up!", wrong: "❌ Not quite.",
+      t1: "Nha Trang Expert!", t2: "Great traveller!", t3: "Time for a trip!",
+      cCorrect: "Correct", cStreak: "Best streak", cAvg: "Avg. time", review: "📖 Review your answers",
+      again: "Play again", game: "Try the 3D game →", newBest: "🎉 New best score!", bestLine: (b) => `Best score: ${b} pts`, sound: "Sound",
+    };
+    const tx = (q) => (VI ? q.vi : q);                 // question text in the current language
+    const catName = (c) => (VI ? CAT_VI[c] || c : c);
+
+    /* colour theme per category for the illustration tile */
+    const THEME = {
+      Heritage: ["#b5532f", "#7a3219", "🧱"], Festival: ["#e2463a", "#8a1f2b", "✨"], Landmarks: ["#2ab3b1", "#0b6e8a", "☁️"],
+      Language: ["#6c7ae0", "#3b3f9a", "🔤"], History: ["#8a6d4a", "#4c3a26", "📜"], Nature: ["#1c8ea3", "#06506a", "🫧"],
+      Food: ["#f6a84b", "#c2571a", "🌿"], Specialty: ["#d9a441", "#7a5a1a", "💎"], City: ["#4aa3df", "#1d5f8f", "🌴"], Culture: ["#c77dff", "#6b2d9a", "🎶"],
+    };
+
+    const TIME = 20, RING = 289;
+    const $ = (id) => document.getElementById(id);
+    const SFX = window.SFX || { play() {}, toggle() {}, muted: true };
+    let order = [], idx = 0, score = 0, correct = 0, streak = 0, bestStreak = 0, timeLeft = TIME, timerId = null, locked = false, fiftyUsed = false, log = [];
+
+    function show(id) { document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active")); $(id).classList.add("active"); }
+    function shuffle(arr) { return arr.map((v) => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map((p) => p[1]); }
+    const mult = () => (streak >= 6 ? 3 : streak >= 3 ? 2 : 1);
+    function syncMute() { $("muteBtn").textContent = SFX.muted ? "🔇" : "🔊"; }
+
+    function renderBest() {
+      const best = localStorage.getItem("nt-quiz-best");
+      $("bestScore").textContent = best ? UI.best(best) : "";
+    }
+
+    function start() {
+      order = shuffle(QUESTIONS).map((q) => {
+        const L = tx(q);
+        const opts = shuffle(L.o.map((t, i) => ({ t, i })));
+        return { ...q, q: L.q, e: L.e, o: opts.map((o) => o.t), a: opts.findIndex((o) => o.i === q.a) };
+      });
+      idx = 0; score = 0; correct = 0; streak = 0; bestStreak = 0; fiftyUsed = false; log = [];
+      $("score").textContent = "0 " + UI.pts;
+      $("fiftyBtn").disabled = false;
+      $("dots").innerHTML = order.map(() => "<i></i>").join("");
+      SFX.play("click");
+      show("s-quiz"); renderQuestion();
+    }
+
+    function renderQuestion() {
+      locked = false;
+      const item = order[idx];
+      const [c1, c2, deco] = THEME[item.c] || ["#2ab3b1", "#0b6e8a", "✨"];
+      $("qCount").textContent = UI.qn(idx + 1, order.length);
+      [...$("dots").children].forEach((d, i) => d.classList.toggle("cur", i === idx));
+      $("category").textContent = catName(item.c);
+      $("question").textContent = item.q;
+      const ill = $("ill");
+      ill.style.background = `radial-gradient(circle at 30% 25%, ${c1}, ${c2})`;
+      ill.querySelectorAll(".em, .deco").forEach((n) => n.remove());
+      ill.insertAdjacentHTML("afterbegin",
+        `<span class="deco" style="left:12px;top:14px">${deco}</span><span class="deco" style="right:16px;top:40px;font-size:1rem">${deco}</span><span class="em">${item.i}</span>`);
+      $("explain").className = "explain";
+      $("nextBtn").className = "btn";
+      $("combo").className = "combo" + (mult() > 1 ? " show" : "");
+      $("combo").textContent = `🔥 ×${mult()}`;
+      const box = $("options"); box.innerHTML = "";
+      item.o.forEach((text, i) => {
+        const b = document.createElement("button");
+        b.className = "opt";
+        b.innerHTML = `<span class="key">${i + 1}</span><span></span>`;
+        b.lastChild.textContent = text;
+        b.onclick = (e) => answer(i, e);
+        box.appendChild(b);
+      });
+      timeLeft = TIME; tick(); clearInterval(timerId);
+      timerId = setInterval(() => {
+        const before = Math.ceil(timeLeft);
+        timeLeft -= 0.1; tick();
+        if (timeLeft < 5 && Math.ceil(timeLeft) !== before && timeLeft > 0) SFX.play("tick");
+        if (timeLeft <= 0) answer(-1);
+      }, 100);
+    }
+
+    function tick() {
+      const pct = Math.max(0, timeLeft / TIME);
+      $("ringProg").style.strokeDashoffset = RING * (1 - pct);
+      $("ring").classList.toggle("low", timeLeft < 5);
+      $("tnum").textContent = Math.max(0, Math.ceil(timeLeft));
+    }
+
+    function floatText(text, e) {
+      const f = document.createElement("div");
+      f.className = "float"; f.textContent = text;
+      const r = (e?.currentTarget || $("score")).getBoundingClientRect();
+      f.style.left = r.left + r.width / 2 - 30 + "px"; f.style.top = r.top + "px";
+      document.body.appendChild(f); setTimeout(() => f.remove(), 1200);
+    }
+
+    function answer(i, e) {
+      if (locked) return; locked = true; clearInterval(timerId);
+      const item = order[idx];
+      const btns = [...document.querySelectorAll(".opt")];
+      btns.forEach((b) => (b.disabled = true));
+      btns[item.a].classList.add("correct");
+      const dot = $("dots").children[idx];
+      const ok = i === item.a;
+      log.push({ q: item.q, right: item.o[item.a], ok, t: TIME - Math.max(0, timeLeft), c: item.c });
+      if (ok) {
+        correct++; streak++; bestStreak = Math.max(bestStreak, streak);
+        const pts = (100 + Math.round(Math.max(0, timeLeft) * 5)) * mult();
+        score += pts;
+        $("explain").innerHTML = `<b>${UI.correct(pts, mult())}</b> `;
+        dot.className = "ok";
+        SFX.play(streak === 3 || streak === 6 ? "combo" : "correct");
+        floatText(`+${pts}`, e);
+        $("score").classList.add("bump"); setTimeout(() => $("score").classList.remove("bump"), 200);
+      } else {
+        if (i >= 0) btns[i].classList.add("wrong");
+        streak = 0;
+        $("explain").innerHTML = `<b>${i < 0 ? UI.timeUp : UI.wrong}</b> `;
+        $("explain").classList.add("bad");
+        dot.className = "no";
+        SFX.play("wrong");
+      }
+      $("combo").className = "combo" + (mult() > 1 ? " show" : "");
+      $("combo").textContent = `🔥 ×${mult()}`;
+      $("explain").append(item.e);
+      $("explain").classList.add("show");
+      $("score").textContent = score + " " + UI.pts;
+      $("fiftyBtn").disabled = true;
+      $("nextBtn").textContent = idx === order.length - 1 ? UI.results : UI.next;
+      $("nextBtn").classList.add("show");
+    }
+
+    function fifty() {
+      if (fiftyUsed || locked) return;
+      fiftyUsed = true; $("fiftyBtn").disabled = true;
+      const item = order[idx];
+      const btns = [...document.querySelectorAll(".opt")];
+      shuffle(btns.map((_, k) => k).filter((k) => k !== item.a)).slice(0, 2).forEach((k) => btns[k].classList.add("gone"));
+      SFX.play("click");
+    }
+
+    function next() { idx++; SFX.play("click"); if (idx < order.length) renderQuestion(); else finish(); }
+
+    function finish() {
+      const best = +(localStorage.getItem("nt-quiz-best") || 0);
+      if (score > best) localStorage.setItem("nt-quiz-best", score);
+      $("rScore").textContent = "0";
+      let emoji = "🏆", title = UI.t1;
+      if (correct < 12) { emoji = "🌴"; title = UI.t2; }
+      if (correct < 8) { emoji = "🐚"; title = UI.t3; }
+      $("rEmoji").textContent = emoji; $("rTitle").textContent = title;
+      $("rCorrect").textContent = `${correct}/${order.length}`;
+      $("rStreak").textContent = bestStreak;
+      $("rAvg").textContent = (log.reduce((s, l) => s + l.t, 0) / log.length).toFixed(1) + "s";
+      // per-category accuracy
+      const cats = {};
+      log.forEach((l) => { (cats[l.c] ||= [0, 0]); cats[l.c][1]++; if (l.ok) cats[l.c][0]++; });
+      $("cats").innerHTML = Object.entries(cats).sort((a, b) => b[1][1] - a[1][1]).map(([c, [ok, n]]) =>
+        `<div class="cat"><span>${catName(c)}</span><span class="b"><i data-w="${(ok / n) * 100}"></i></span><span>${ok}/${n}</span></div>`).join("");
+      $("review").innerHTML = log.map((l) => `<li>${l.ok ? "✅" : "❌"} ${l.q}<br/><b>${l.right}</b></li>`).join("");
+      $("rText").textContent = score > best ? UI.newBest : best ? UI.bestLine(best) : "";
+      show("s-result");
+      requestAnimationFrame(() => document.querySelectorAll(".cat i").forEach((b) => (b.style.width = b.dataset.w + "%")));
+      // count-up score
+      const t0 = performance.now();
+      (function up(now) {
+        const k = Math.min(1, (now - t0) / 1200);
+        $("rScore").textContent = Math.round(score * (1 - Math.pow(1 - k, 3))) + " " + UI.pts;
+        if (k < 1) requestAnimationFrame(up);
+      })(t0);
+      SFX.play(correct >= 8 ? "win" : "click");
+      if (correct >= 8) confetti();
+    }
+
+    function confetti() {
+      const colors = ["#f6a84b", "#2ab3b1", "#b5532f", "#8fd9d6", "#fff", "#ffd23f"];
+      for (let i = 0; i < 90; i++) {
+        const c = document.createElement("div");
+        c.className = "confetti";
+        c.style.left = Math.random() * 100 + "vw";
+        c.style.background = colors[i % colors.length];
+        c.style.borderRadius = i % 3 ? "2px" : "50%";
+        c.style.animationDuration = 2 + Math.random() * 2 + "s";
+        c.style.animationDelay = Math.random() * 0.8 + "s";
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 5000);
+      }
+    }
+
+    function applyLang() {
+      document.documentElement.lang = LANG;
+      if (VI) document.title = "Đố vui Nha Trang";
+      $("tTitle").innerHTML = UI.title; $("tLead").textContent = UI.lead;
+      $("tR1").textContent = UI.r1; $("tR2").textContent = UI.r2; $("tR3").textContent = UI.r3;
+      $("startBtn").textContent = UI.start; $("backLink").textContent = UI.back;
+      $("tCorrect").textContent = UI.cCorrect; $("tStreak").textContent = UI.cStreak; $("tAvg").textContent = UI.cAvg;
+      $("tReview").textContent = UI.review; $("againBtn").textContent = UI.again; $("tGame").textContent = UI.game;
+      $("nextBtn").textContent = UI.next; $("muteBtn").title = UI.sound;
+      $("langBtn").querySelectorAll("span").forEach((s) => s.classList.toggle("on", s.dataset.l === LANG));
+    }
+    $("langBtn").onclick = () => {
+      if ($("s-quiz").classList.contains("active") && !confirm(VI ? "Đổi ngôn ngữ sẽ bắt đầu lại lượt chơi. Tiếp tục?" : "Switching language restarts the quiz. Continue?")) return;
+      localStorage.setItem("nt-lang", VI ? "en" : "vi");
+      location.reload();
+    };
+    applyLang();
+
+    $("startBtn").onclick = start;
+    $("againBtn").onclick = start;
+    $("nextBtn").onclick = next;
+    $("fiftyBtn").onclick = fifty;
+    $("muteBtn").onclick = () => { SFX.toggle(); syncMute(); };
+    document.addEventListener("keydown", (e) => {
+      if (!$("s-quiz").classList.contains("active")) return;
+      if (["1", "2", "3", "4"].includes(e.key) && !locked) {
+        const b = document.querySelectorAll(".opt")[+e.key - 1];
+        if (b && !b.classList.contains("gone")) answer(+e.key - 1);
+      }
+      if (e.key.toLowerCase() === "h") fifty();
+      if ((e.key === "Enter" || e.key === " ") && locked) { e.preventDefault(); next(); }
+    });
+    renderBest(); syncMute();
+  </script>
+</body>
+</html>

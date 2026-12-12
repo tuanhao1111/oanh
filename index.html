@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nha Trang — Where the Sea Meets Cham Heritage</title>
+  <meta name="description" content="A cultural tourism introduction to Nha Trang, Vietnam: Cham towers, pagodas, islands, cuisine and festivals." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌊</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preload" href="assets/loader/ponagar-island.glb" as="fetch" type="model/gltf-binary" crossorigin /></head>
+<body>
+
+  <!-- ===== Fixed 3D background (js/bg3d.js) ===== -->
+  <canvas class="bg3d" aria-hidden="true"></canvas>
+
+  <!-- ===== Preloader ===== -->
+  <!-- Dawn over Nha Trang Bay: the sun rises with the loading progress (js/main.js) -->
+  <!-- "use-3d": the SVG dawn below is hidden and only comes back if the 3D loader (js/loader3d.js) cannot run -->
+  <div class="loader use-3d" aria-hidden="true">
+    <svg class="loader-scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="ldNight" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#050d1f" /><stop offset=".6" stop-color="#14203f" /><stop offset="1" stop-color="#2b2c52" />
+        </linearGradient>
+        <linearGradient id="ldDawn" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#20366b" /><stop offset=".45" stop-color="#7a5e8c" /><stop offset=".8" stop-color="#f09a72" /><stop offset="1" stop-color="#ffc98a" />
+        </linearGradient>
+        <linearGradient id="ldSea" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#1b3556" /><stop offset="1" stop-color="#06162a" />
+        </linearGradient>
+        <radialGradient id="ldHalo">
+          <stop offset="0" stop-color="#ffe2a8" stop-opacity=".95" /><stop offset=".25" stop-color="#ffb070" stop-opacity=".5" /><stop offset="1" stop-color="#ff8a5a" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="ldGlint" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffd59a" stop-opacity=".9" /><stop offset="1" stop-color="#ffd59a" stop-opacity="0" />
+        </linearGradient>
+        <radialGradient id="ldSeaWarm" cx=".55" cy="0" r=".7">
+          <stop offset="0" stop-color="#f3a070" stop-opacity=".55" /><stop offset="1" stop-color="#f3a070" stop-opacity="0" />
+        </radialGradient>
+        <clipPath id="ldAbove"><rect width="1600" height="600" /></clipPath>
+      </defs>
+      <rect width="1600" height="900" fill="url(#ldNight)" />
+      <rect class="ld-dawn" width="1600" height="600" fill="url(#ldDawn)" opacity="0" />
+      <g class="ld-stars" fill="#fff"></g>
+      <g clip-path="url(#ldAbove)">
+        <g class="ld-sun"><circle cx="880" cy="600" r="260" fill="url(#ldHalo)" /><circle cx="880" cy="600" r="62" fill="#ffe0a0" /></g>
+      </g>
+      <!-- far range, Hòn Tre island with the sea cable car, Po Nagar on its hill -->
+      <path class="ld-far" d="M0 600 L0 548 Q160 520 300 548 Q420 505 560 540 Q700 520 820 560 L1080 572 Q1200 556 1600 560 V600Z" />
+      <path class="ld-near" d="M1060 600 Q1130 566 1190 560 Q1260 520 1330 528 Q1380 470 1450 488 Q1520 470 1600 512 V600Z" />
+      <g class="ld-cable" stroke-linecap="round">
+        <path d="M940 590 Q1010 552 1050 548 Q1120 528 1160 524 Q1230 522 1270 528" fill="none" />
+        <path d="M1050 548 V600 M1160 524 V598" />
+      </g>
+      <g class="ld-near" transform="translate(210 0)">
+        <path d="M-210 600 V540 Q-110 515 0 520 Q90 470 200 482 Q300 492 360 548 Q390 576 410 600Z" />
+        <rect x="150" y="424" width="34" height="62" /><rect x="146" y="448" width="42" height="6" /><rect x="154" y="410" width="26" height="16" />
+        <polygon points="156,410 167,378 178,410" />
+        <rect x="112" y="446" width="22" height="42" /><rect x="116" y="434" width="14" height="13" /><polygon points="117,434 123,414 129,434" />
+        <rect x="200" y="450" width="22" height="38" /><rect x="204" y="438" width="14" height="13" /><polygon points="205,438 211,418 217,438" />
+      </g>
+      <!-- sea -->
+      <rect y="600" width="1600" height="300" fill="url(#ldSea)" />
+      <rect class="ld-seawarm" y="600" width="1600" height="300" fill="url(#ldSeaWarm)" opacity="0" />
+      <g class="ld-glint" opacity="0"></g>
+      <line class="ld-horizon" x1="0" y1="600" x2="0" y2="600" />
+      <g class="ld-waves"></g>
+      <g class="ld-boat">
+        <ellipse cx="0" cy="2" rx="30" ry="5" class="ld-boat-shadow" />
+        <path d="M-28 -4 A28 13 0 0 0 28 -4 Z" />
+        <path d="M-2 -6 V-26 M-2 -16 L12 -8" stroke-width="3" />
+        <circle cx="-2" cy="-30" r="4" />
+        <polygon points="-14,-31 -2,-40 10,-31" />
+      </g>
+      <g class="ld-birds" fill="none" stroke-width="2.5" stroke-linecap="round">
+        <path d="M600 330 q10 -9 20 0 q10 -9 20 0" /><path d="M650 300 q8 -7 16 0 q8 -7 16 0" /><path d="M560 300 q7 -6 14 0 q7 -6 14 0" />
+      </g>
+    </svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <!-- Cham-style ornament: a stepped tower crest in the middle, lozenges and curled tendrils on both sides -->
+        <symbol id="cham-orn" viewBox="0 0 320 28">
+          <g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+            <path d="M8 14 H118 M202 14 H312" />
+            <path d="M118 14 q8 -9 16 0 q-8 9 -16 0 Z M202 14 q-8 -9 -16 0 q8 9 16 0 Z" />
+            <path d="M8 14 q-6 -6 0 -9 q5 2 2 6 M312 14 q6 -6 0 -9 q-5 2 -2 6" />
+            <path d="M40 14 l5 -5 l5 5 l-5 5 Z M270 14 l5 -5 l5 5 l-5 5 Z M80 14 l3 -3 l3 3 l-3 3 Z M234 14 l3 -3 l3 3 l-3 3 Z" />
+          </g>
+          <g fill="currentColor">
+            <path d="M146 24 h28 v-3 h-3 v-4 h-3 v-4 h-3 v-4 h-2 l-3 -7 l-3 7 h-2 v4 h-3 v4 h-3 v4 h-3 Z" />
+            <circle cx="160" cy="1.8" r="1.4" />
+          </g>
+        </symbol>
+        <!-- small Po Nagar tower that walks along the progress line -->
+        <symbol id="cham-tower" viewBox="0 0 24 30">
+          <path fill="currentColor" d="M3 30 h18 v-3 h-2 v-6 h-2 v-2 h-1 v-5 h-1.5 v-3 h-1 l-1.5 -6 l-1.5 6 h-1 v3 h-1.5 v5 h-1 v2 h-2 v6 h-2 Z" />
+          <path fill="#0b1630" d="M10.5 30 v-5 a1.5 1.5 0 0 1 3 0 v5 Z" />
+        </symbol>
+      </defs>
+    </svg>
+    <div class="loader-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="loader-ui">
+      <svg class="loader-orn" viewBox="0 0 320 28" aria-hidden="true"><use href="#cham-orn" /></svg>
+      <span class="loader-label">Khánh Hòa · Việt Nam</span>
+      <h2 class="loader-title" aria-label="Nha Trang"><span>N</span><span>H</span><span>A</span><span class="sp"></span><span>T</span><span>R</span><span>A</span><span>N</span><span>G</span></h2>
+      <span class="loader-tag">Where the sea meets Cham heritage</span>
+      <svg class="loader-orn" viewBox="0 0 320 28" aria-hidden="true"><use href="#cham-orn" transform="matrix(1 0 0 -1 0 28)" /></svg>
+    </div>
+    <div class="loader-progress">
+      <span class="loader-count">0</span><span class="loader-pct">%</span>
+      <span class="loader-step">Waiting for sunrise…</span>
+      <span class="loader-track" aria-hidden="true"><svg class="loader-tower"><use href="#cham-tower" /></svg></span>
+    </div>
+    <svg class="loader-edge" viewBox="0 0 1600 120" preserveAspectRatio="none"><path d="M0 0 H1600 V36 Q1500 96 1400 56 T1200 56 T1000 56 T800 56 T600 56 T400 56 T200 56 T0 56Z" /></svg>
+  </div>
+
+  <!-- ===== Scroll progress ===== -->
+  <div class="progress" aria-hidden="true"></div>
+
+  <!-- ===== Navigation ===== -->
+  <header class="nav">
+    <a href="#home" class="nav-logo">NHA<span>TRANG</span></a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#about">About</a>
+      <a href="#heritage">Heritage</a>
+      <a href="#places">Places</a>
+      <a href="#cuisine">Cuisine</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#video">Video</a>
+      <a href="#games">Games</a>
+      <a href="#presentation">Slides</a>
+    </nav>
+    <button class="nav-toggle" aria-label="Open menu"><span></span><span></span></button>
+  </header>
+
+  <main>
+    <!-- ===== HERO ===== -->
+    <section class="hero" id="home" data-time="0">
+      <!-- Hero background video (optional). Put your loop at assets/video/hero-bg.mp4.
+           If it is missing, the 3D scene behind the page shows instead. -->
+      <div class="hero-video" aria-hidden="true">
+        <video autoplay muted loop playsinline preload="auto" src="assets/video/hero-bg.mp4"></video>
+      </div>
+      <div class="hero-shade" aria-hidden="true"></div>
+
+      <div class="hero-content">
+        <p class="hero-kicker">Khánh Hòa · Vietnam</p>
+        <h1 class="hero-title">NHA TRANG</h1>
+        <p class="hero-sub">Where turquoise bays meet a thousand years of Cham heritage</p>
+        <a href="#about" class="btn btn-light" data-magnetic>Begin the journey</a>
+      </div>
+      <div class="scroll-hint" aria-hidden="true"><span></span>Scroll</div>
+    </section>
+
+    <!-- ===== ABOUT ===== -->
+    <section class="about section" id="about" data-time="0.06">
+      <div class="container about-grid">
+        <div class="about-text">
+          <p class="eyebrow">01 — Introduction</p>
+          <h2 class="split-heading">A seaside city with an ancient soul</h2>
+          <p data-reveal>
+            Nha Trang is a coastal city in Khánh Hòa Province on the south-central coast of Vietnam.
+            Its name is believed to come from the Cham words <em>“Ya Trang”</em> — the “river of reeds” —
+            a reminder that long before it became a beach destination, this land belonged to the Champa kingdom.
+          </p>
+          <p data-reveal>
+            Today, visitors come for the calm turquoise bay, coral reefs and fresh seafood, but they stay for
+            something deeper: red-brick Cham towers still used for worship, Buddhist pagodas on green hills,
+            fishing villages, and festivals that connect the sea with spiritual life.
+          </p>
+        </div>
+        <div class="about-media ph" data-label="assets/images/about.jpg" data-reveal>
+          <img src="assets/images/about.jpg" alt="Panoramic view of Nha Trang bay" onerror="this.remove()" />
+        </div>
+      </div>
+
+      <div class="container stats">
+        <div class="stat"><span class="stat-num" data-count="7">0</span><span class="stat-unit">km</span><p>of golden sand along Trần Phú beach</p></div>
+        <div class="stat"><span class="stat-num" data-count="19">0</span><span class="stat-unit">islands</span><p>scattered across Nha Trang Bay</p></div>
+        <div class="stat"><span class="stat-num" data-count="1000">0</span><span class="stat-unit">+ yrs</span><p>of history at the Po Nagar Cham Towers</p></div>
+        <div class="stat"><span class="stat-num" data-count="24">0</span><span class="stat-unit">metres</span><p>tall — the White Buddha of Long Sơn Pagoda</p></div>
+      </div>
+    </section>
+
+    <!-- ===== Interlude: sunrise ===== -->
+    <section class="interlude" data-time="0.12">
+      <p class="interlude-kicker">05:30 · Sunrise</p>
+      <h2 class="interlude-title">The day begins<br/>over the sea</h2>
+      <p class="interlude-text">Nha Trang faces east. Fishermen bring in the night’s catch as the sun climbs out of the bay.</p>
+    </section>
+
+    <!-- ===== HERITAGE TIMELINE ===== -->
+    <section class="heritage section" id="heritage" data-time="0.22">
+      <div class="cham-pattern" aria-hidden="true"></div>
+      <div class="container">
+        <p class="eyebrow">02 — Cultural Heritage</p>
+        <h2 class="split-heading">Layers of history</h2>
+
+        <div class="timeline">
+          <div class="timeline-line"><div class="timeline-progress"></div></div>
+
+          <article class="t-item">
+            <span class="t-year">7th – 12th c.</span>
+            <h3>The Champa kingdom</h3>
+            <p>The Cham build the Po Nagar towers to honour Yang Ino Po Nagar, the Mother Goddess of the land. Kauthara, the ancient name of the region, was one of the sacred centres of Champa.</p>
+          </article>
+          <article class="t-item">
+            <span class="t-year">17th c.</span>
+            <h3>Vietnamese settlement</h3>
+            <p>Vietnamese settlers arrive and adopt the Mother Goddess as Thiên Y A Na. Cham and Vietnamese beliefs blend — a rare example of two cultures sharing one sacred place.</p>
+          </article>
+          <article class="t-item">
+            <span class="t-year">1886</span>
+            <h3>Long Sơn Pagoda</h3>
+            <p>Long Sơn Pagoda is founded. Later, a 24-metre white Buddha statue is built on Trại Thủy hill, becoming the city’s most recognisable spiritual landmark.</p>
+          </article>
+          <article class="t-item">
+            <span class="t-year">1895</span>
+            <h3>Dr. Alexandre Yersin</h3>
+            <p>The Swiss-French scientist Yersin, who identified the plague bacillus, founds the Pasteur Institute in Nha Trang and spends his life here. Locals still honour him as “Ông Năm”.</p>
+          </article>
+          <article class="t-item">
+            <span class="t-year">2003 – today</span>
+            <h3>A city of festivals</h3>
+            <p>Nha Trang Bay joins the Club of the Most Beautiful Bays in the World, and the Nha Trang Sea Festival begins — celebrating the ocean, music and local traditions.</p>
+          </article>
+        </div>
+
+        <div class="festival" data-reveal>
+          <div class="festival-badge">Lunar month 3 · days 20–23</div>
+          <h3>Po Nagar Festival</h3>
+          <p>Each spring, Cham and Vietnamese pilgrims gather at the towers for ceremonies: bathing the goddess statue, offering incense and fruit, and performing traditional Cham dances with Ginăng drums and Saranai trumpets. It is recognised as a National Intangible Cultural Heritage of Vietnam.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PLACES (horizontal) ===== -->
+    <section class="places" id="places" data-time="0.35">
+      <div class="places-head container">
+        <p class="eyebrow">03 — Must-see places</p>
+        <h2 class="split-heading">Six places to feel Nha Trang</h2>
+      </div>
+      <div class="places-track">
+        <article class="place">
+          <div class="place-media ph" data-label="assets/images/ponagar.jpg"><img src="assets/images/ponagar.jpg" alt="Po Nagar Cham Towers" onerror="this.remove()" /></div>
+          <div class="place-body"><span class="place-no">01</span><h3>Po Nagar Cham Towers</h3><p>Red-brick temples on Cù Lao hill by the Cái River, still an active place of worship after more than a thousand years.</p></div>
+        </article>
+        <article class="place">
+          <div class="place-media ph" data-label="assets/images/longson.jpg"><img src="assets/images/longson.jpg" alt="Long Son Pagoda white Buddha" onerror="this.remove()" /></div>
+          <div class="place-body"><span class="place-no">02</span><h3>Long Sơn Pagoda</h3><p>Climb 150 steps to the giant white Buddha and look out across the whole city and the sea.</p></div>
+        </article>
+        <article class="place">
+          <div class="place-media ph" data-label="assets/images/honchong.jpg"><img src="assets/images/honchong.jpg" alt="Hon Chong rocks" onerror="this.remove()" /></div>
+          <div class="place-body"><span class="place-no">03</span><h3>Hòn Chồng</h3><p>Granite boulders stacked by nature — legend says a giant’s handprint is still pressed into one of them.</p></div>
+        </article>
+        <article class="place">
+          <div class="place-media ph" data-label="assets/images/bay.jpg"><img src="assets/images/bay.jpg" alt="Nha Trang Bay islands" onerror="this.remove()" /></div>
+          <div class="place-body"><span class="place-no">04</span><h3>Nha Trang Bay</h3><p>Hop between islands by boat: Hòn Tre, the Monkey Island at Hòn Lao, and quiet fishing villages.</p></div>
+        </article>
+        <article class="place">
+          <div class="place-media ph" data-label="assets/images/chodam.jpg"><img src="assets/images/chodam.jpg" alt="Cho Dam market" onerror="this.remove()" /></div>
+          <div class="place-body"><span class="place-no">05</span><h3>Chợ Đầm Market</h3><p>A round, lotus-shaped market full of dried seafood, bird’s nest, agarwood and everyday local life.</p></div>
+        </article>
+        <article class="place">
+          <div class="place-media ph" data-label="assets/images/honmun.jpg"><img src="assets/images/honmun.jpg" alt="Hon Mun coral reef" onerror="this.remove()" /></div>
+          <div class="place-body"><span class="place-no">06</span><h3>Hòn Mun Marine Reserve</h3><p>Vietnam’s first marine protected area — snorkel above colourful coral gardens and tropical fish.</p></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===== CUISINE (stacking cards) ===== -->
+    <section class="cuisine section" id="cuisine" data-time="0.48">
+      <div class="container">
+        <p class="eyebrow">04 — Taste of the coast</p>
+        <h2 class="split-heading">Flavours you will remember</h2>
+        <div class="dishes">
+          <article class="dish">
+            <div class="dish-text"><span class="dish-tag">Breakfast</span><h3>Bún chả cá</h3><p>Rice noodles in a clear broth with fried and steamed fish cakes, often made from mackerel or tuna caught that morning.</p></div>
+            <div class="dish-media ph" data-label="assets/images/bun-cha-ca.jpg"><img src="assets/images/bun-cha-ca.jpg" alt="Bun cha ca" onerror="this.remove()" /></div>
+          </article>
+          <article class="dish">
+            <div class="dish-text"><span class="dish-tag">Street food</span><h3>Nem nướng Ninh Hòa</h3><p>Grilled pork sausages rolled in rice paper with herbs, green banana, star fruit and a thick, sweet dipping sauce.</p></div>
+            <div class="dish-media ph" data-label="assets/images/nem-nuong.jpg"><img src="assets/images/nem-nuong.jpg" alt="Nem nuong" onerror="this.remove()" /></div>
+          </article>
+          <article class="dish">
+            <div class="dish-text"><span class="dish-tag">Evening snack</span><h3>Bánh căn</h3><p>Small rice-flour cakes cooked in clay moulds with egg, squid or shrimp, served with fish sauce and pickled mango.</p></div>
+            <div class="dish-media ph" data-label="assets/images/banh-can.jpg"><img src="assets/images/banh-can.jpg" alt="Banh can" onerror="this.remove()" /></div>
+          </article>
+          <article class="dish">
+            <div class="dish-text"><span class="dish-tag">Specialty</span><h3>Yến sào</h3><p>Edible bird’s nest harvested from island caves — a famous, precious gift from Khánh Hòa, cooked into sweet soups.</p></div>
+            <div class="dish-media ph" data-label="assets/images/yen-sao.jpg"><img src="assets/images/yen-sao.jpg" alt="Bird's nest" onerror="this.remove()" /></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Interlude: golden hour ===== -->
+    <section class="interlude" data-time="0.63">
+      <p class="interlude-kicker">17:30 · Golden hour</p>
+      <h2 class="interlude-title">The sun sets<br/>behind the mountains</h2>
+      <p class="interlude-text">Evening light turns the Cham towers copper, and the beach fills with families, kites and street food.</p>
+    </section>
+
+    <!-- ===== GALLERY ===== -->
+    <section class="gallery section" id="gallery" data-time="0.7">
+      <div class="container">
+        <p class="eyebrow">05 — AI-generated gallery</p>
+        <h2 class="split-heading">Nha Trang through an AI lens</h2>
+        <p class="lead" data-reveal>Images created with AI tools from the prompts in our project file, then selected and edited by our team.</p>
+        <div class="g-grid">
+          <figure class="g-item g-tall ph" data-label="gallery-1.jpg"><img src="assets/images/gallery-1.jpg" alt="AI image: Po Nagar at sunrise" onerror="this.remove()" /><figcaption>Po Nagar at sunrise</figcaption></figure>
+          <figure class="g-item ph" data-label="gallery-2.jpg"><img src="assets/images/gallery-2.jpg" alt="AI image: fishing boats" onerror="this.remove()" /><figcaption>Basket boats at dawn</figcaption></figure>
+          <figure class="g-item ph" data-label="gallery-3.jpg"><img src="assets/images/gallery-3.jpg" alt="AI image: Cham dancer" onerror="this.remove()" /><figcaption>Cham Apsara dance</figcaption></figure>
+          <figure class="g-item g-wide ph" data-label="gallery-4.jpg"><img src="assets/images/gallery-4.jpg" alt="AI image: island bay" onerror="this.remove()" /><figcaption>Islands of the bay</figcaption></figure>
+          <figure class="g-item ph" data-label="gallery-5.jpg"><img src="assets/images/gallery-5.jpg" alt="AI image: night market" onerror="this.remove()" /><figcaption>Seafood night market</figcaption></figure>
+          <figure class="g-item g-wide ph" data-label="gallery-6.jpg"><img src="assets/images/gallery-6.jpg" alt="AI image: Long Son Buddha" onerror="this.remove()" /><figcaption>The White Buddha</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== POSTER ===== -->
+    <section class="poster section" id="poster" data-time="0.76">
+      <div class="container poster-grid">
+        <div class="poster-frame ph" data-label="assets/images/poster.jpg">
+          <img src="assets/images/poster.jpg" alt="Nha Trang promotional poster" onerror="this.remove()" />
+          <div class="poster-shine"></div>
+        </div>
+        <div class="poster-text">
+          <p class="eyebrow">06 — Poster</p>
+          <h2 class="split-heading">Our promotional poster</h2>
+          <p data-reveal>Designed to invite young travellers to discover the cultural side of Nha Trang — not only the beaches. Move your mouse over the poster to tilt it.</p>
+          <a class="btn" href="assets/images/poster.jpg" download data-magnetic>Download poster</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== VIDEO ===== -->
+    <section class="video section" id="video" data-time="0.84">
+      <div class="container">
+        <p class="eyebrow">07 — Short film</p>
+        <h2 class="split-heading">A day in Nha Trang</h2>
+        <div class="video-wrap" data-reveal>
+          <!-- Put your video at assets/video/nhatrang.mp4 and subtitles at assets/video/subtitles-en.vtt -->
+          <video controls preload="metadata" poster="assets/images/video-cover.jpg" playsinline>
+            <source src="assets/video/nhatrang.mp4" type="video/mp4" />
+            <track kind="subtitles" src="assets/video/subtitles-en.vtt" srclang="en" label="English" default />
+            <track kind="subtitles" src="assets/video/subtitles-vi.vtt" srclang="vi" label="Tiếng Việt" />
+            Your browser does not support HTML5 video.
+          </video>
+        </div>
+        <p class="note" data-reveal>Subtitles available in English and Vietnamese — use the CC button in the player.</p>
+      </div>
+    </section>
+
+    <!-- ===== Interlude: night ===== -->
+    <section class="interlude" data-time="0.95">
+      <p class="interlude-kicker">20:00 · Night</p>
+      <h2 class="interlude-title">The city lights up<br/>along Trần Phú</h2>
+      <p class="interlude-text">Night markets, seafood grills and the glowing Trầm Hương Tower — Nha Trang never really sleeps.</p>
+    </section>
+
+    <!-- ===== GAMES ===== -->
+    <section class="games section" id="games" data-time="1">
+      <div class="container">
+        <p class="eyebrow">08 — Play &amp; learn</p>
+        <h2 class="split-heading">Promotional games</h2>
+        <div class="game-cards">
+          <a class="game-card game-quiz" href="games/quiz.html" data-reveal>
+            <span class="game-emoji">🧭</span>
+            <h3>Nha Trang Quiz</h3>
+            <p>15 questions about Cham towers, islands and local food. How well do you know the city?</p>
+            <span class="game-cta">Play quiz →</span>
+          </a>
+          <a class="game-card game-3d" href="games/explorer.html" data-reveal>
+            <span class="game-emoji">👒</span>
+            <h3>Nha Trang: Hai Bàn Tay Trắng</h3>
+            <p>A 3D life-sim: arrive with 20,000đ, collect scrap, work at a noodle stall, light incense at Long Sơn Pagoda — and survive the sun, jellyfish and snakes. (In Vietnamese)</p>
+            <span class="game-cta">Play 3D game →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PRESENTATION ===== -->
+    <section class="presentation section" id="presentation">
+      <div class="container">
+        <p class="eyebrow">09 — Presentation</p>
+        <h2 class="split-heading">Our project slides</h2>
+        <!-- HTML slide deck: ← → keys, swipe, or the buttons below; Full screen for presenting (js/main.js) -->
+        <div class="deck" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Project presentation" data-reveal>
+          <div class="deck-stage">
+
+            <!-- 1 · Cover -->
+            <section class="slide s-cover is-active" aria-roledescription="slide" aria-label="1 of 8">
+              <img class="s-bg" src="assets/images/about.jpg" alt="" />
+              <div class="s-inner">
+                <p class="s-kicker s-anim">Term Project · Cultural Tourism Introduction</p>
+                <h3 class="s-title s-anim">Nha Trang</h3>
+                <p class="s-sub s-anim">Where the sea meets Cham heritage</p>
+                <p class="s-meta s-anim">Khánh Hòa · Vietnam</p>
+              </div>
+            </section>
+
+            <!-- 2 · Introduction -->
+            <section class="slide s-split" aria-roledescription="slide" aria-label="2 of 8">
+              <div class="s-inner">
+                <p class="s-kicker s-anim">01 — Introduction</p>
+                <h3 class="s-h s-anim">A seaside city with an ancient soul</h3>
+                <ul class="s-list">
+                  <li class="s-anim">Coastal city of Khánh Hòa Province, on the south-central coast of Vietnam.</li>
+                  <li class="s-anim">The name likely comes from the Cham words <em>“Ya Trang”</em> — the river of reeds.</li>
+                  <li class="s-anim">Sunny most of the year; the rainy season runs from about September to December.</li>
+                </ul>
+                <div class="s-stats s-anim">
+                  <div><b>7 km</b><span>of beach</span></div>
+                  <div><b>19</b><span>islands</span></div>
+                  <div><b>1000+</b><span>years of history</span></div>
+                </div>
+              </div>
+              <div class="s-pic s-anim"><img src="assets/images/gallery-2.jpg" alt="Basket boats at dawn" /></div>
+            </section>
+
+            <!-- 3 · Heritage -->
+            <section class="slide" aria-roledescription="slide" aria-label="3 of 8">
+              <div class="s-inner s-wide">
+                <p class="s-kicker s-anim">02 — Cultural heritage</p>
+                <h3 class="s-h s-anim">Two cultures, one sacred land</h3>
+                <div class="s-cards s-cards-2">
+                  <article class="s-card s-anim">
+                    <img src="assets/images/ponagar.jpg" alt="Po Nagar Cham Towers" />
+                    <div><b>Po Nagar Cham Towers</b><span>7th–12th c. · Temples of the Mother Goddess, honoured by both Cham and Vietnamese. Festival in lunar month 3.</span></div>
+                  </article>
+                  <article class="s-card s-anim">
+                    <img src="assets/images/longson.jpg" alt="Long Son Pagoda" />
+                    <div><b>Long Sơn Pagoda</b><span>Founded 1886 · A 24-metre White Buddha on Trại Thủy hill looks over the city.</span></div>
+                  </article>
+                </div>
+              </div>
+            </section>
+
+            <!-- 4 · Places -->
+            <section class="slide" aria-roledescription="slide" aria-label="4 of 8">
+              <div class="s-inner s-wide">
+                <p class="s-kicker s-anim">03 — Must-see places</p>
+                <h3 class="s-h s-anim">Sea, stone and market life</h3>
+                <div class="s-cards s-cards-4">
+                  <article class="s-tile s-anim"><img src="assets/images/honchong.jpg" alt="Hon Chong" /><b>Hòn Chồng</b></article>
+                  <article class="s-tile s-anim"><img src="assets/images/bay.jpg" alt="Nha Trang Bay" /><b>Nha Trang Bay</b></article>
+                  <article class="s-tile s-anim"><img src="assets/images/chodam.jpg" alt="Cho Dam market" /><b>Chợ Đầm Market</b></article>
+                  <article class="s-tile s-anim"><img src="assets/images/honmun.jpg" alt="Hon Mun reef" /><b>Hòn Mun Reef</b></article>
+                </div>
+              </div>
+            </section>
+
+            <!-- 5 · Cuisine -->
+            <section class="slide" aria-roledescription="slide" aria-label="5 of 8">
+              <div class="s-inner s-wide">
+                <p class="s-kicker s-anim">04 — Taste of the coast</p>
+                <h3 class="s-h s-anim">Four flavours to remember</h3>
+                <div class="s-cards s-cards-4">
+                  <article class="s-tile s-anim"><img src="assets/images/bun-cha-ca.jpg" alt="Bun cha ca" /><b>Bún chả cá</b><span>Fish-cake noodle soup</span></article>
+                  <article class="s-tile s-anim"><img src="assets/images/nem-nuong.jpg" alt="Nem nuong" /><b>Nem nướng</b><span>Grilled pork rolls</span></article>
+                  <article class="s-tile s-anim"><img src="assets/images/banh-can.jpg" alt="Banh can" /><b>Bánh căn</b><span>Clay-mould rice cakes</span></article>
+                  <article class="s-tile s-anim"><img src="assets/images/yen-sao.jpg" alt="Bird's nest" /><b>Yến sào</b><span>Bird’s nest soup</span></article>
+                </div>
+              </div>
+            </section>
+
+            <!-- 6 · AI gallery -->
+            <section class="slide s-split s-dark" aria-roledescription="slide" aria-label="6 of 8">
+              <div class="s-inner">
+                <p class="s-kicker s-anim">05 — AI-generated gallery</p>
+                <h3 class="s-h s-anim">Nha Trang through an AI lens</h3>
+                <p class="s-p s-anim">We wrote prompts about real places and traditions, generated images with AI tools, then selected and edited the best ones.</p>
+              </div>
+              <div class="s-mosaic s-anim">
+                <img src="assets/images/gallery-1.jpg" alt="Po Nagar at sunrise" />
+                <img src="assets/images/gallery-3.jpg" alt="Cham Apsara dance" />
+                <img src="assets/images/gallery-5.jpg" alt="Seafood night market" />
+                <img src="assets/images/gallery-6.jpg" alt="The White Buddha" />
+              </div>
+            </section>
+
+            <!-- 7 · How we made it -->
+            <section class="slide" aria-roledescription="slide" aria-label="7 of 8">
+              <div class="s-inner s-wide">
+                <p class="s-kicker s-anim">06 — Our process</p>
+                <h3 class="s-h s-anim">How we made this project</h3>
+                <ol class="s-steps">
+                  <li class="s-anim"><b>Research &amp; text</b><span>AI-drafted, then fact-checked and edited by our team.</span></li>
+                  <li class="s-anim"><b>Images &amp; poster</b><span>Created with an AI image generator from our prompts.</span></li>
+                  <li class="s-anim"><b>Short film</b><span>“A day in Nha Trang” with English and Vietnamese subtitles.</span></li>
+                  <li class="s-anim"><b>Website &amp; games</b><span>Scroll animations, a 3D scene, a quiz and a 3D life-sim game.</span></li>
+                </ol>
+              </div>
+            </section>
+
+            <!-- 8 · Thank you -->
+            <section class="slide s-cover s-end" aria-roledescription="slide" aria-label="8 of 8">
+              <img class="s-bg" src="assets/images/gallery-4.jpg" alt="" />
+              <div class="s-inner">
+                <p class="s-kicker s-anim">Cảm ơn · Thank you</p>
+                <h3 class="s-title s-anim">Thank you!</h3>
+                <p class="s-sub s-anim">Come and feel Nha Trang — the sea, the towers and the people.</p>
+                <p class="s-meta s-anim">Questions?</p>
+              </div>
+            </section>
+
+          </div>
+          <div class="deck-bar">
+            <button class="deck-btn deck-prev" type="button" aria-label="Previous slide">‹</button>
+            <div class="deck-progress" aria-hidden="true"><span></span></div>
+            <span class="deck-count" aria-live="polite">1 / 8</span>
+            <button class="deck-btn deck-next" type="button" aria-label="Next slide">›</button>
+            <button class="deck-fs" type="button" aria-label="Full screen"><span class="deck-fs-icon" aria-hidden="true">⛶</span> <span class="deck-fs-text">Full screen</span></button>
+          </div>
+        </div>
+        <p class="note" data-reveal>Use the ← → keys or swipe to change slides. Press <b>Full screen</b> to present.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>
+        <a href="#home" class="nav-logo">NHA<span>TRANG</span></a>
+        <p>Term Project — Cultural Tourism Introduction.</p>
+      </div>
+      <div>
+        <h4>Made with AI</h4>
+        <ul>
+          <li>Text: AI-drafted, fact-checked and edited by our team</li>
+          <li>Images &amp; poster: AI image generator</li>
+          <li>Video &amp; subtitles: AI video tools + editor</li>
+          <li>3D models: AI text-to-3D</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="#places">Places</a></li>
+          <li><a href="games/quiz.html">Quiz</a></li>
+          <li><a href="games/explorer.html">3D Game</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="footer-copy container">© 2026 · Student term project · For educational purposes</p>
+  </footer>
+
+  <!-- ===== Lightbox: click a photo to view it full screen (js/main.js) ===== -->
+  <div class="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer" hidden>
+    <button class="lb-btn lb-close" type="button" aria-label="Close">✕</button>
+    <button class="lb-btn lb-prev" type="button" aria-label="Previous image">‹</button>
+    <figure class="lb-figure">
+      <img class="lb-img" src="" alt="" />
+      <figcaption class="lb-cap"><span class="lb-title"></span><span class="lb-count"></span></figcaption>
+    </figure>
+    <button class="lb-btn lb-next" type="button" aria-label="Next image">›</button>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/main.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="js/loader3d.js"></script>
+  <script type="module" src="js/bg3d.js"></script>
+</body>
+</html>
